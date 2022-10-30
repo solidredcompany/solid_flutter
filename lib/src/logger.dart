@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:logger/logger.dart';
-import 'package:solid_flutter/src/services/crashlytics_service.dart';
+import 'package:solid_flutter/src/crashlytics_service.dart';
 
 class SimpleLogPrinter extends LogPrinter {
   final String className;
