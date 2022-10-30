@@ -1,4 +1,15 @@
 include: package:flutter_lints/flutter.yaml
 
-# Additional information about this file can be found at
-# https://dart.dev/guides/language/analysis-options
+linter:
+  rules:
+    avoid_print: true
+    prefer_single_quotes: true
+    avoid_renaming_method_parameters: false
+    omit_local_variable_types: true
+    prefer_final_locals: true
+    prefer_final_in_for_each: true
+    library_private_types_in_public_api: false
+
+analyzer:
+  exclude: 
+    - "**/*.*.dart" # Generated files

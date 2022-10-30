@@ -1,7 +1,6 @@
 library solid_flutter;
 
-/// A Calculator.
-class Calculator {
-  /// Returns [value] plus 1.
-  int addOne(int value) => value + 1;
-}
+export 'package:solid_flutter/src/logger.dart' show getLogger;
+export 'package:solid_flutter/src/get_it.dart' show registerServices, registerServicesForTesting;
+
+export 'package:solid_flutter/src/services/crashlytics_service.dart';
