@@ -1,3 +1,5 @@
+import 'package:flutter/widgets.dart';
+
 extension MapWithIndex<E> on List<E> {
   /// Works just like the built in [.map()] function, but includes an index.
   Iterable<T> mapWithIndex<T>(T Function(int index, E value) f) {
@@ -7,5 +9,13 @@ extension MapWithIndex<E> on List<E> {
 
       return f(index, value);
     });
+  }
+}
+
+extension TextStyleExtension on TextStyle {
+
+  /// The line height of the text, the product of [fontSize] and [height].
+  double lineHeight() {
+    return (fontSize ?? 0) * (height ?? 0);
   }
 }
