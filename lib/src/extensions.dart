@@ -19,3 +19,13 @@ extension TextStyleExtension on TextStyle {
     return (fontSize ?? 0) * (height ?? 0);
   }
 }
+
+extension StringExtension on String {
+  /// Add a zero with space between all characters.
+  /// 
+  /// The `characters` package is used here, so that unicode characters are
+  /// parsed correctly.
+  String get zeroWithSeparated {
+    return characters.replaceAll(Characters(''), Characters('\u{200b}')).string;
+  }
+}
