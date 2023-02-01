@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/widgets.dart';
 
 extension MapWithIndex<E> on List<E> {
@@ -29,3 +31,11 @@ extension StringExtension on String {
     return characters.replaceAll(Characters(''), Characters('\u{200b}')).string;
   }
 }
+
+extension JsonExtension on Map<String, dynamic> {
+  String prettyPrint() {
+    const encoder = JsonEncoder.withIndent('  ');
+    return encoder.convert(this);
+  }
+}
+
