@@ -1,0 +1,8 @@
+ignore:
+  - "**/*.*.dart" # Generated files
+  - "lib/firebase_options.dart"
+coverage:
+  status:
+    patch:
+      default:
+        target: 70%
