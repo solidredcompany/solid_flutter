@@ -91,8 +91,8 @@ class ErrorNetworkImage extends StatelessWidget {
     return ColoredBox(
       color: colors.surfaceContainer,
       child: const Center(
-        child: FaIcon(
-          FontAwesomeIcons.lightCircleExclamation,
+        child: Icon(
+          Icons.error_outline,
         ),
       ),
     );
