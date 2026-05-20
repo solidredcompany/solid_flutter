@@ -9,7 +9,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:flutter_image_compress/flutter_image_compress.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:mime/mime.dart';
 import 'package:open_file/open_file.dart';
@@ -238,32 +237,23 @@ abstract class FileServiceBase {
     double? maxImageHeight = 2000,
     int? imageQuality = 40,
   }) async {
-    if (type == FileType.image && allowedExtensions == null) {
-      final List<XFile> images;
+    if (type == FileType.image && !multiple && allowedExtensions == null) {
+      final image = await imagePicker.pickImage(
+        source: ImageSource.gallery,
+        maxHeight: maxImageHeight,
+        maxWidth: maxImageWidth,
+        imageQuality: imageQuality,
+      );
 
-      if (multiple) {
-        images = await imagePicker.pickMultiImage(
-          maxWidth: maxImageWidth,
-          maxHeight: maxImageHeight,
-          imageQuality: imageQuality,
-        );
-      } else {
-        final image = await imagePicker.pickImage(
-          source: ImageSource.gallery,
-          maxWidth: maxImageWidth,
-          maxHeight: maxImageHeight,
-          imageQuality: imageQuality,
-        );
-        images = image == null ? [] : [image];
-      }
+      if (image == null) return null;
 
-      if (images.isEmpty) return null;
-
-      return await Future.wait(images.map((image) async => PickedFileResult(
-            bytes: await image.readAsBytes(),
-            name: image.name,
-            contentType: image.mimeType ?? lookupMimeType(image.name) ?? 'image/*',
-          )));
+      return [
+        PickedFileResult(
+          bytes: await image.readAsBytes(),
+          name: image.name,
+          contentType: image.mimeType ?? lookupMimeType(image.name) ?? 'image/*',
+        )
+      ];
     } else {
       final files = (await FilePicker.platform.pickFiles(
         type: type,
@@ -422,7 +412,9 @@ abstract class FileServiceBase {
       }
     }
 
-    return Future.wait(images.map((e) => imageToJpg(file: e, quality: imageQuality)));
+    final results = await Future.wait(images.map((e) => imageToJpg(file: e, quality: imageQuality)));
+
+    return results;
   }
 
   /// Converts an image of any format into a compressed jpg.
@@ -430,87 +422,36 @@ abstract class FileServiceBase {
     required XFile file,
     int quality = 75,
   }) async {
-    final imageName = 'img_${Random().nextInt(10000)}.jpg';
+    // Derive the output name from the source file so the name survives
+    // XFile.fromData on Android (where XFile.name from fromData returns '').
+    // Strip the original extension and replace with .jpg.
+    final sourceName = file.name;
+    final baseName = sourceName.isNotEmpty
+        ? sourceName.contains('.')
+            ? sourceName.substring(0, sourceName.lastIndexOf('.'))
+            : sourceName
+        : 'img_${Random().nextInt(10000)}';
+    final imageName = '$baseName.jpg';
 
     final encodedImage = await FlutterImageCompress.compressWithList(
       await file.readAsBytes(),
       quality: quality,
     );
 
-    // Path can't be used on web, so it's left empty. No need to set apath on
-    // other platforms either. Bytes should be used instead.
-    return XFile.fromData(
-      encodedImage,
-      mimeType: 'image/jpg',
-      name: imageName,
-    );
-  }
-
-  /// Get an icon representing the file based on its mime type.
-  IconData iconFromMimeType(String? mimeType) {
-    final type = mimeType?.split('/').first;
-
-    switch (type) {
-      case 'image':
-        return FontAwesomeIcons.thinFileImage;
-      case 'audio':
-        return FontAwesomeIcons.thinFileAudio;
-      case 'video':
-        return FontAwesomeIcons.thinFileVideo;
-      case null:
-      default:
-        break;
+    // On web, paths aren't available so we must use XFile.fromData.
+    // On native platforms XFile.fromData silently drops the name on Android,
+    // so write to a real temp file instead — XFile(path) reliably exposes the name.
+    if (kIsWeb) {
+      return XFile.fromData(
+        encodedImage,
+        mimeType: 'image/jpeg',
+        name: imageName,
+      );
     }
 
-    switch (mimeType) {
-      case null:
-        return FontAwesomeIcons.thinFolder;
-      case 'text/plain':
-        return FontAwesomeIcons.thinFileLines;
-      case 'application/pdf':
-        return FontAwesomeIcons.thinFilePdf;
-      case 'application/msword':
-      case 'application/vnd.openxmlformats-officedocument.wordprocessingml.document':
-      case 'application/vnd.openxmlformats-officedocument.wordprocessingml.template':
-      case 'application/vnd.ms-word.document.macroEnabled.12':
-      case 'application/vnd.ms-word.template.macroEnabled.12':
-      case 'application/vnd.ms-word':
-      case 'application/vnd.oasis.opendocument.text':
-      case 'application/vnd.openxmlformats-officedocument.wordprocessingml':
-        return FontAwesomeIcons.thinFileWord;
-      case 'application/vnd.ms-excel':
-      case 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet':
-      case 'application/vnd.openxmlformats-officedocument.spreadsheetml.template':
-      case 'application/vnd.ms-excel.sheet.macroEnabled.12':
-      case 'application/vnd.ms-excel.template.macroEnabled.12':
-      case 'application/vnd.ms-excel.addin.macroEnabled.12':
-      case 'application/vnd.ms-excel.sheet.binary.macroEnabled.12':
-      case 'application/vnd.openxmlformats-officedocument.spreadsheetml':
-      case 'application/vnd.oasis.opendocument.spreadsheet':
-        return FontAwesomeIcons.thinFileExcel;
-      case 'application/vnd.ms-powerpoint':
-      case 'application/vnd.openxmlformats-officedocument.presentationml':
-      case 'application/vnd.oasis.opendocument.presentation':
-      case 'application/vnd.openxmlformats-officedocument.presentationml.presentation':
-      case 'application/vnd.openxmlformats-officedocument.presentationml.template':
-      case 'application/vnd.openxmlformats-officedocument.presentationml.slideshow':
-      case 'application/vnd.ms-powerpoint.addin.macroEnabled.12':
-      case 'application/vnd.ms-powerpoint.presentation.macroEnabled.12':
-      case 'application/vnd.ms-powerpoint.template.macroEnabled.12':
-      case 'application/vnd.ms-powerpoint.slideshow.macroEnabled.12':
-        return FontAwesomeIcons.thinFilePowerpoint;
-      case 'text/html':
-      case 'text/css':
-      case 'text/x-shellscript':
-      case 'application/x-shellscript':
-      case 'application/json':
-        return FontAwesomeIcons.thinFileCode;
-      case 'application/gzip':
-      case 'application/zip':
-      case 'application/x-tar':
-        return FontAwesomeIcons.thinFileZipper;
-      default:
-        return FontAwesomeIcons.thinFile;
-    }
+    final tempDir = await getTemporaryDirectory();
+    final tempFile = File('${tempDir.path}/$imageName');
+    await tempFile.writeAsBytes(encodedImage);
+    return XFile(tempFile.path, mimeType: 'image/jpeg', name: imageName);
   }
 }
