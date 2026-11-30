@@ -10,7 +10,7 @@ part of 'package_info_service.dart';
 // ignore_for_file: type=lint, type=warning
 
 @ProviderFor(asyncPackageInfoService)
-const asyncPackageInfoServiceProvider = AsyncPackageInfoServiceProvider._();
+final asyncPackageInfoServiceProvider = AsyncPackageInfoServiceProvider._();
 
 final class AsyncPackageInfoServiceProvider extends $FunctionalProvider<
         AsyncValue<PackageInfoService>,
@@ -19,7 +19,7 @@ final class AsyncPackageInfoServiceProvider extends $FunctionalProvider<
     with
         $FutureModifier<PackageInfoService>,
         $FutureProvider<PackageInfoService> {
-  const AsyncPackageInfoServiceProvider._()
+  AsyncPackageInfoServiceProvider._()
       : super(
           from: null,
           argument: null,

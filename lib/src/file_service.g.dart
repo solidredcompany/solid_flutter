@@ -10,11 +10,11 @@ part of 'file_service.dart';
 // ignore_for_file: type=lint, type=warning
 
 @ProviderFor(cacheRepository)
-const cacheRepositoryProvider = CacheRepositoryProvider._();
+final cacheRepositoryProvider = CacheRepositoryProvider._();
 
 final class CacheRepositoryProvider extends $FunctionalProvider<CacheRepository,
     CacheRepository, CacheRepository> with $Provider<CacheRepository> {
-  const CacheRepositoryProvider._()
+  CacheRepositoryProvider._()
       : super(
           from: null,
           argument: null,
@@ -50,12 +50,12 @@ final class CacheRepositoryProvider extends $FunctionalProvider<CacheRepository,
 String _$cacheRepositoryHash() => r'bff5aedc207e3db1b6d84e778593529fe38bb7d9';
 
 @ProviderFor(imagePicker)
-const imagePickerProvider = ImagePickerProvider._();
+final imagePickerProvider = ImagePickerProvider._();
 
 final class ImagePickerProvider
     extends $FunctionalProvider<ImagePicker, ImagePicker, ImagePicker>
     with $Provider<ImagePicker> {
-  const ImagePickerProvider._()
+  ImagePickerProvider._()
       : super(
           from: null,
           argument: null,

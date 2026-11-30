@@ -10,12 +10,12 @@ part of 'uuid.dart';
 // ignore_for_file: type=lint, type=warning
 
 @ProviderFor(uuidRepository)
-const uuidRepositoryProvider = UuidRepositoryProvider._();
+final uuidRepositoryProvider = UuidRepositoryProvider._();
 
 final class UuidRepositoryProvider
     extends $FunctionalProvider<UuidRepository, UuidRepository, UuidRepository>
     with $Provider<UuidRepository> {
-  const UuidRepositoryProvider._()
+  UuidRepositoryProvider._()
       : super(
           from: null,
           argument: null,
