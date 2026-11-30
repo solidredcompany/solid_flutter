@@ -5,11 +5,15 @@ class FirebaseMessagingRepository {
   FirebaseMessaging? get _instance => defaultTargetPlatform == TargetPlatform.linux ? null : FirebaseMessaging.instance;
 
   Future<String?> getToken({String? vapidKey}) async {
-    return _instance?.getToken();
+    return _instance?.getToken(vapidKey: vapidKey);
   }
 
   Future<NotificationSettings?> requestPermission() async {
     return _instance?.requestPermission();
+  }
+
+  Future<NotificationSettings?> getNotificationSettings() async {
+    return _instance?.getNotificationSettings();
   }
 
   Future<RemoteMessage?>? getInitialMessage() {

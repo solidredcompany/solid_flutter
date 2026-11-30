@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter/foundation.dart';
 import 'package:solid_flutter/solid_flutter.dart';
 
 /// Base class for Firebase Cloud Messaging (FCM).
@@ -15,6 +16,8 @@ abstract class BaseNotificationService {
 
   bool _setUpDone = false;
 
+  bool _tokenSetUpDone = false;
+
   /// Handle messages when the app is in the foreground.
   ///
   /// By default, this function does nothing.
@@ -29,12 +32,62 @@ abstract class BaseNotificationService {
   /// This function does not have to run before any other functions in this
   /// service. It only sets up the token management and foreground notification
   /// handling.
+  ///
+  /// On web, browsers only allow notification permission to be requested from
+  /// a user gesture. If permission has not been granted yet, nothing is set up
+  /// until [requestPermission] is called.
   Future<void> setUp() async {
     _log.i('Setting up FCM');
 
     if (_setUpDone) return;
 
     _setUpDone = true;
+
+    if (kIsWeb && await authorizationStatus != AuthorizationStatus.authorized) {
+      _log.i('Notification permission has not been granted. Waiting for requestPermission to be called.');
+      return;
+    }
+
+    await _setUpToken();
+  }
+
+  /// The current notification permission status.
+  ///
+  /// Returns null on unsupported platforms, or if the status could not be
+  /// retrieved.
+  Future<AuthorizationStatus?> get authorizationStatus async {
+    try {
+      return (await firebaseMessaging.getNotificationSettings())?.authorizationStatus;
+    } catch (e) {
+      _log.w('Notification settings could not be retrieved', error: e, stackTrace: StackTrace.current);
+      return null;
+    }
+  }
+
+  /// Request notification permission, and finish setting up FCM if it was
+  /// granted and [setUp] has been called.
+  ///
+  /// On web, this must be called from a user gesture, such as a button press.
+  Future<AuthorizationStatus?> requestPermission() async {
+    AuthorizationStatus? status;
+    try {
+      status = (await firebaseMessaging.requestPermission())?.authorizationStatus;
+    } catch (e) {
+      _log.w('Notification permission could not be requested', error: e, stackTrace: StackTrace.current);
+      return null;
+    }
+
+    if (_setUpDone && (status == AuthorizationStatus.authorized || status == AuthorizationStatus.provisional)) {
+      await _setUpToken();
+    }
+
+    return status;
+  }
+
+  Future<void> _setUpToken() async {
+    if (_tokenSetUpDone) return;
+
+    _tokenSetUpDone = true;
 
     String? token;
     try {
