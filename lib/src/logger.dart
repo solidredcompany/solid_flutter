@@ -183,12 +183,14 @@ Logger getLogger(String className, [List<LogOutput>? extraOutput]) {
   );
 }
 
+// Created on first use, like the loggers from [getLogger], so it picks up
+// [CustomLoggerConfig.crashReportingProvider] as long as that is set at startup.
 Logger _providerLogger = Logger(
   filter: LevelLogFilter(),
   printer: SimpleLogPrinter(null, false),
   output: MultipleLoggerOutput([
     if (!kReleaseMode) DevConsoleOutput(),
-    CrashlyticsOutput(),
+    CustomLoggerConfig.crashReportingProvider,
   ]),
 );
 

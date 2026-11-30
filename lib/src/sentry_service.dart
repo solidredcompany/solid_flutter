@@ -35,14 +35,29 @@ class SentryOutput extends LogOutput {
           'Sentry handle it automatically.',
         );
       } else {
-        await Sentry.captureException(
-          error,
-          stackTrace: original.stackTrace,
-          message: SentryMessage(errorMessage),
-          withScope: (scope) {
-            if (correlationId != null) scope.setTag('correlation_id', correlationId);
-          },
-        );
+        final level = switch (event.level) {
+          Level.warning => SentryLevel.warning,
+          Level.error => SentryLevel.error,
+          _ => SentryLevel.fatal,
+        };
+
+        void configureScope(Scope scope) {
+          scope.level = level;
+          if (correlationId != null) scope.setTag('correlation_id', correlationId);
+        }
+
+        if (error == null) {
+          // captureException drops events without an exception, so send
+          // logs without an error object as messages.
+          await Sentry.captureMessage(errorMessage, level: level, withScope: configureScope);
+        } else {
+          await Sentry.captureException(
+            error,
+            stackTrace: original.stackTrace,
+            message: SentryMessage(errorMessage),
+            withScope: configureScope,
+          );
+        }
       }
     } else {
       final logger = Sentry.logger;
